@@ -1,0 +1,95 @@
+{
+  "id": "trainer-companion",
+  "game_id": "emerald-expansion",
+  "display_name": "Trainer Companion",
+  "version": "1.0.0",
+  "authors": [
+    "WeAreAllYokoi"
+  ],
+  "minimum_recomp_version": "0.1.0",
+  "short_description": "A Help tab in the server's chat that answers questions about the game.",
+  "description": "Adds a Help tab to the chat on a game server. Players ask about Pokémon, moves, items, places and trainers, and a language model on the server owner's own machine answers from the game as that server runs it, with every mod's changes. Without a server it does nothing.",
+  "dependencies": [
+    "emerald-expansion-sdk:^0.2.19"
+  ],
+  "enabled_by_default": true,
+  "config_schema": {
+    "options": [
+      {
+        "id": "model-address",
+        "name": "Model address",
+        "type": "string",
+        "default": "http://127.0.0.1:8081",
+        "description": "Where llama-server, or another server with the same chat API, answers."
+      },
+      {
+        "id": "prompt-style",
+        "name": "Prompt style",
+        "type": "enum",
+        "options": [
+          "Qwen",
+          "Bonsai"
+        ],
+        "default": "Qwen",
+        "description": "How the model is asked. Qwen suits Qwen3.5-9B, Bonsai suits Ternary Bonsai 2.5 27B."
+      },
+      {
+        "id": "filter-address",
+        "name": "Filter address",
+        "type": "string",
+        "default": "",
+        "description": "Where llama-server runs Qwen3Guard-Gen, which checks questions and answers. Empty for none."
+      },
+      {
+        "id": "seconds-between",
+        "name": "Seconds between questions",
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "step": 1,
+        "default": 5,
+        "description": "How long a player waits to ask again."
+      },
+      {
+        "id": "questions-a-day",
+        "name": "Questions a day",
+        "type": "number",
+        "min": 1,
+        "max": 100000,
+        "step": 1,
+        "default": 50,
+        "description": "For each player. Counted again after a restart."
+      },
+      {
+        "id": "players-waiting",
+        "name": "Players waiting at most",
+        "type": "number",
+        "min": 1,
+        "max": 1000,
+        "step": 1,
+        "default": 20,
+        "description": "How many questions can wait for the model."
+      },
+      {
+        "id": "question-length",
+        "name": "Question length",
+        "type": "number",
+        "min": 20,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "The most characters a question can have."
+      },
+      {
+        "id": "seconds-to-answer",
+        "name": "Seconds to wait for an answer",
+        "type": "number",
+        "min": 1,
+        "max": 600,
+        "step": 1,
+        "default": 30,
+        "description": "How long the model may take."
+      }
+    ]
+  }
+}
