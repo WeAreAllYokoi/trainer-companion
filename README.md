@@ -57,13 +57,16 @@ llama-server -m Qwen3Guard-Gen-0.6B-Q8_0.gguf --host 127.0.0.1 --port 8082 -c 40
 
 ## Install
 
-Put the mod's zip in the game server's mods folder, `server/mods` inside the server's data folder, and start the server.
-Players download the mod when they join. It does nothing in a game that isn't on a server.
+Put the mod's zip in the `mods` folder of the game server's folder, and start the server again. Players download the mod
+when they join. It does nothing in a game that isn't on a server.
+
+The folders named here are those of a server set up with `--new-server`. For a server started with `--listen` and no
+folder of its own, put the zip in the folder that `--mods` names.
 
 ## Settings
 
-The owner's settings are in `server/settings/trainer-companion.ini` in the server's data folder. Players never receive
-them.
+The owner's settings are in `settings/trainer-companion.ini` in the server's folder, once the server has started with the
+mod. Players never receive them.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -87,7 +90,7 @@ them.
    facts have no place for, the guides come first.
 5. An answer with a number in digits, or a game name with a capital, that is in neither what the model was given nor the
    question is thrown away. An answer that misreads what it was given can still get through.
-6. Questions Help couldn't answer go in the day's report, in `server/mod-reports/trainer-companion` in the server's data
+6. Questions Help couldn't answer go in the day's report, in `data/mod-reports/trainer-companion` in the server's
    folder.
 
 Questions are answered one at a time, away from the game, so a slow model never slows a player's game. If the model is
