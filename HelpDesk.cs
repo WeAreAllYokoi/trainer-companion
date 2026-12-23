@@ -127,12 +127,13 @@ internal sealed class HelpDesk
         await foreach (var question in _waiting.Reader.ReadAllAsync().ConfigureAwait(false))
         {
             string text = HelpTexts.Unavailable;
+            ServerChatGuideLink? guide = null;
             bool isAnswered = false;
             try
             {
                 using var stop = new CancellationTokenSource(_settings.AnswerWithin, _time);
                 var answer = await _answerer.AnswerAsync(question.Typed.Text, stop.Token).ConfigureAwait(false);
-                (text, isAnswered) = (answer.Text, true);
+                (text, guide, isAnswered) = (answer.Text, answer.Guide, true);
                 // A question that names nothing in the game is dealt with without the model, so it says nothing about it
                 _isFailing &= answer.Outcome != Outcome.Answered;
                 Report(question.Typed, answer);
@@ -153,7 +154,7 @@ internal sealed class HelpDesk
             Finish(question.Typed.Account, isAnswered);
             try
             {
-                Tell(question.Typed.Account, text, question.Key, showsOverGame: true);
+                Tell(question.Typed.Account, text, question.Key, showsOverGame: true, guide);
             }
             catch (Exception error)
             {
@@ -169,12 +170,13 @@ internal sealed class HelpDesk
         {
             string outcome = answer.Outcome == Outcome.Refused ? "Refused" : "Unanswered";
             string why = answer.Why is null ? "" : $" ({answer.Why})";
+            why += answer.Guide is { } guide ? $" The player was offered the guide's page {guide.Page}." : "";
             _report($"{outcome}, from {typed.Trainer ?? typed.Account}: {typed.Text}{why}");
         }
     }
 
-    private void Tell(string account, string text, string? key = null, bool showsOverGame = false) =>
-        _send(account, new ServerChatLine(HelpTexts.Name, text) { Key = key, ShowsOverGame = showsOverGame });
+    private void Tell(string account, string text, string? key = null, bool showsOverGame = false, ServerChatGuideLink? guide = null) =>
+        _send(account, new ServerChatLine(HelpTexts.Name, text) { Key = key, ShowsOverGame = showsOverGame, Guide = guide });
 
     private sealed record Question(ServerChatTyped Typed, string Key);
 

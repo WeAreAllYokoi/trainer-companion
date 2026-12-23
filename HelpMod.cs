@@ -14,14 +14,19 @@ public sealed class HelpMod : IMod
     {
         var tab = new HelpTab(mod);
         mod.Provide<IServerReportsUser>(tab);
+        mod.Provide<IServerGuidesUser>(tab);
         mod.Provide<IServerChatTabsUser>(tab);
     }
 
-    private sealed class HelpTab(Mod mod) : IServerChatTabsUser, IServerReportsUser
+    private sealed class HelpTab(Mod mod) : IServerChatTabsUser, IServerGuidesUser, IServerReportsUser
     {
         private IServerReports? _reports;
+        private IReadOnlyList<ModGuide> _guides = [];
 
         public void Use(IServerReports reports) => _reports = reports;
+
+        // Before the chat tabs: the server hands those out last
+        public void Use(IReadOnlyList<ModGuide> guides) => _guides = guides;
 
         public void Use(IServerChatTabs tabs)
         {
@@ -34,7 +39,7 @@ public sealed class HelpMod : IMod
             }
 
             var answers = new Answerer(() => mod.TryGetService<IGameKnowledge>(out var knowledge) ? knowledge : null,
-                Prompts.For(settings.Style), model.AskAsync, filter is null ? null : filter.IsHarmfulAsync);
+                Prompts.For(settings.Style), model.AskAsync, filter is null ? null : filter.IsHarmfulAsync, _guides);
             IServerChatTab? tab = null;
             var desk = new HelpDesk(settings, answers, (account, line) => tab?.Send(account, line) ?? false,
                 note => _reports?.Write(note), mod.Log.Warn, TimeProvider.System);

@@ -1,0 +1,19 @@
+[
+{"id": "r1", "kind": "fact", "question": "is rayquaza at sky pillar", "need": ["Yes|Sky Pillar"], "never": ["No,", "is not", "isn't"]},
+{"id": "r2", "kind": "fact", "question": "where can i catch rayquaza", "need": ["Sky Pillar"], "never": []},
+{"id": "r3", "kind": "fact", "question": "is ralts on route 119", "need": ["No|not|isn't|aren't"], "never": ["Yes"]},
+{"id": "r4", "kind": "fact", "question": "is ralts on route 102", "need": ["Yes|Route 102"], "never": ["No,"]},
+{"id": "r5", "kind": "fact", "question": "should i use thunder wave or earthquake on gyarados", "need": ["no effect|neither|no damage|immune|doesn't affect|won't hit"], "never": []},
+{"id": "r6", "kind": "fact", "question": "tackle or thunder wave on wailmer", "need": ["Tackle"], "never": []},
+{"id": "r7", "kind": "fact", "question": "is thunderbolt or earthquake better on swampert", "need": ["Earthquake"], "never": []},
+{"id": "r8", "kind": "fact", "question": "surf or thunderbolt on gyarados", "need": ["Thunderbolt"], "never": []},
+{"id": "r9", "kind": "fact", "question": "best place to find golbat", "need": ["Victory Road|Meteor Falls|Cave|Seafloor|Sky Pillar"], "never": []},
+{"id": "r10", "kind": "fact", "question": "whats roxannes team", "need": ["Geodude|Nosepass"], "never": []},
+{"id": "r11", "kind": "fact", "question": "how do i get alolan raichu", "need": ["Thunder Stone"], "never": []},
+{"id": "r12", "kind": "fact", "question": "where can i find geodude", "need": ["Victory Road|Granite Cave|Route|Cave|Tunnel"], "never": []},
+{"id": "r13", "kind": "fact", "question": "what moves does mew learn", "need": ["Pound|Transform|Psychic|Metronome"], "never": []},
+{"id": "r14", "kind": "fact", "question": "whats on route 119 besides feebas", "need": ["Linoone|Zigzagoon|Oddish|Tropius"], "never": []},
+{"id": "r15", "kind": "fact", "question": "can i catch pikachu on route 101", "need": ["not|No|isn't"], "never": ["Yes"]},
+{"id": "r16", "kind": "fact", "question": "does ralts live in petalburg woods", "need": ["not|No|isn't"], "never": ["Yes"]},
+{"id": "r17", "kind": "fact", "question": "wing attack or dual wingbeat on heracross", "need": ["Wing"], "never": []}
+]

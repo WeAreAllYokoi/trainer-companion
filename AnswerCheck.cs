@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace EmeraldExpansion.Mods.TrainerCompanion;
@@ -67,6 +68,31 @@ internal static partial class AnswerCheck
     }
 
     /// <summary>
+    /// Whether the answer says that something isn't at one of <paramref name="places"/>: it opens with No, or, unless it opens
+    /// with Yes, has a "not" in the sentence that names the place, Mauville City as Mauville too, or is one sentence with "not"
+    /// and "there".
+    /// </summary>
+    public static bool SaysItIsnt(string answer, IReadOnlyCollection<string> places) => places.Count > 0 && Opening().Match(answer).Groups["word"].Value switch
+    {
+        "No" => true,
+        "Yes" => false,
+        _ => Sentence().Split(answer) is var sentences && sentences.Any(sentence => Not().IsMatch(sentence)
+            && (places.Any(place => sentence.Contains(TownOrCity().Replace(place, ""), StringComparison.OrdinalIgnoreCase))
+                || (sentences.Length == 1 && There().IsMatch(sentence)))),
+    };
+
+    /// <summary>
+    /// The answer without the page numbers in it, and the first of them: the page it is from, or null when it names none of
+    /// the <paramref name="most"/> there are.
+    /// </summary>
+    public static (string Answer, int? Page) WithoutPageNumbers(string answer, int most)
+    {
+        int? page = PageNumber().Matches(answer).Select(match => int.Parse(match.Groups["page"].Value, CultureInfo.InvariantCulture))
+            .Where(number => number >= 1 && number <= most).Select(number => (int?)number).FirstOrDefault();
+        return (PageNumber().Replace(answer, "").Trim(), page);
+    }
+
+    /// <summary>
     /// The answer without an opening Yes or No that its own sentence goes against ("Yes, Dragon moves have no effect on
     /// Fairy"): a small model picks the word first and reads the facts after.
     /// </summary>
@@ -84,6 +110,18 @@ internal static partial class AnswerCheck
     /// <summary>The answer without a closing "because the facts say …": the player never sees any facts.</summary>
     public static string WithoutFacts(string answer) => Because().Replace(answer, ".");
 
+    /// <summary>
+    /// The answer without ", as stated on page 2" and without the sentences that are about the guide and not the game, or
+    /// nothing when one of them says that the guide doesn't say.
+    /// </summary>
+    public static string WithoutGuide(string answer)
+    {
+        string plain = AsStated().Replace(answer, "").TrimStart();
+        string[] sentences = Sentence().Split(plain.Length == 0 ? plain : char.ToUpperInvariant(plain[0]) + plain[1..]);
+        string[] about = [.. sentences.Where(sentence => AboutGuide().IsMatch(sentence))];
+        return about.Any(sentence => Negative().IsMatch(sentence)) ? "" : string.Join(' ', sentences.Except(about));
+    }
+
     private static IEnumerable<string> Numbers(string text) =>
         Number().Matches(text.Replace("½", "0.5", StringComparison.Ordinal).Replace("¼", "0.25", StringComparison.Ordinal))
             .Select(match => match.Value.Replace(",", "", StringComparison.Ordinal));
@@ -95,11 +133,36 @@ internal static partial class AnswerCheck
     [GeneratedRegex(@",? (?:because|since|as) (?:the |these |those )?facts\b.*$", RegexOptions.IgnoreCase)]
     private static partial Regex Because();
 
+    // After a word or a number, but not after "Mt." or "S.S.": those are a name's own full stops
+    [GeneratedRegex(@"(?<=(?:\w{3}|\d)[.!?]) (?=[A-Z])")]
+    private static partial Regex Sentence();
+
+    [GeneratedRegex(" (?:Town|City)$")]
+    private static partial Regex TownOrCity();
+
+    [GeneratedRegex(@"\bthere\b", RegexOptions.IgnoreCase)]
+    private static partial Regex There();
+
+    // "According to the guide, …" at the start, and ", as stated on page 2" further on
+    [GeneratedRegex(@"^(?:according to|as (?:stated|mentioned|listed|noted|described|shown) (?:on|in)) (?:the |this )?(?:guide|pages?)(?: \d+)?,? |,? (?:according to|(?:as|which is) (?:stated|mentioned|listed|noted|described|shown) (?:on|in)) (?:the |this )?(?:guide|pages?)\b(?: \d+)?",
+        RegexOptions.IgnoreCase)]
+    private static partial Regex AsStated();
+
+    // The verb is something else: "Steven will guide you"
+    [GeneratedRegex(@"\b(?:the|this|a|player|your) guide\b|\bpages?\b", RegexOptions.IgnoreCase)]
+    private static partial Regex AboutGuide();
+
+    [GeneratedRegex(@" ?\[(?:page )?(?<page>\d{1,2})\]", RegexOptions.IgnoreCase)]
+    private static partial Regex PageNumber();
+
     [GeneratedRegex(@"^(?<word>Yes|No)\b")]
     private static partial Regex Opening();
 
     [GeneratedRegex(@"^(?<word>Yes|No)[,.] (?=\S)")]
     private static partial Regex Lead();
+
+    [GeneratedRegex(@"\b(?:no|not|never|cannot)\b|n['’]t\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Not();
 
     [GeneratedRegex(@"\b(?:no|not|never|cannot|none|nothing|without|immune|resists?|neither|nor)\b|n['’]t\b", RegexOptions.IgnoreCase)]
     private static partial Regex Negative();

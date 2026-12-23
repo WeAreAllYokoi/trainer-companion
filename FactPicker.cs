@@ -5,6 +5,19 @@ using ADMG101.ModApi.Knowledge;
 
 namespace EmeraldExpansion.Mods.TrainerCompanion;
 
+/// <summary>What the facts have on where the things in a question are.</summary>
+internal enum FactPlace
+{
+    /// <summary>A place for each, or the question isn't about where something is.</summary>
+    Known,
+
+    /// <summary>A place for some, or something else that may answer the question.</summary>
+    Partly,
+
+    /// <summary>A place for none, and the question is about nothing else.</summary>
+    None,
+}
+
 /// <summary>
 /// Gathers what the game knows about the things a question names. What says something about two of them comes first: a small
 /// model reads one line that answers the question better than the same line among forty like it.
@@ -151,8 +164,35 @@ internal sealed partial class FactPicker
     public IEnumerable<string> InNoTable(IEnumerable<NamedThing> things) =>
         things.Where(thing => thing.Kind == KnowledgeKinds.Species && !IsInTables(thing)).Select(thing => thing.Name);
 
+    /// <summary>
+    /// What the facts have when <paramref name="question"/> asks where something is, how to get it or what to do with it. They
+    /// have no place for an item, a move's machine, a trainer, or a species that no encounter table lists and nothing evolves
+    /// into.
+    /// </summary>
+    public FactPlace PlaceInFacts(IReadOnlyList<NamedThing> things, string question)
+    {
+        bool asksWhere = AsksWhere().IsMatch(question);
+        if ((!asksWhere && !MayAskWhere().IsMatch(question)) || !things.Any(HasNoPlace))
+        {
+            return FactPlace.Known;
+        }
+
+        // "Can I buy one for 800" may have its answer in the facts, "where can I buy one" can't
+        return asksWhere && things.All(HasNoPlace) ? FactPlace.None : FactPlace.Partly;
+    }
+
+    private bool HasNoPlace(NamedThing thing) => thing.Kind switch
+    {
+        KnowledgeKinds.Item or KnowledgeKinds.Move or KnowledgeKinds.Trainer => true,
+        KnowledgeKinds.Species => !IsInTables(thing) && !IsEvolvedInto(thing),
+        _ => false,
+    };
+
     private bool IsStatus(NamedThing move) =>
         Entries(move).SelectMany(entry => entry.Facts).Any(fact => fact is { Label: "Category", Value: "Status" });
+
+    private bool IsEvolvedInto(NamedThing species) =>
+        _mentions.TryGetValue(species.Name, out var lines) && lines.Any(line => line.Contains(": Evolves into: ", StringComparison.Ordinal));
 
     private bool IsInTables(NamedThing species) =>
         Entries(species).SelectMany(entry => entry.Facts).Any(fact => fact.Label == FoundLabel);
@@ -378,4 +418,12 @@ internal sealed partial class FactPicker
 
         return false;
     }
+
+    // Plainly about where something is, whatever else it says: only then is it safe not to ask the facts
+    [GeneratedRegex(@"\b(?:any)?wheres?\b|\bwere (?:do|can|is)\b|\bwho (?:gives|sells|trades)\b|\bhow (?:(?:do|can|to|would) )?(?:(?:i|you|u|we) )?(?:get|find|obtain|catch|buy)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex AsksWhere();
+
+    // Anything that may be: a guide asked for nothing costs a moment. A level, a price and a catch rate are always facts
+    [GeneratedRegex(@"^(?!.*\b(?:what level|how much|how many|catch rate)\b).*\b(?:where|wheres|anywhere|who has|get|find|obtain|catch|buy|trade|what (?:do|should|can) i do)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex MayAskWhere();
 }

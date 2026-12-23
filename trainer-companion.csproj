@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <!-- For compiling only: the game server provides this. -->
-    <PackageReference Include="ADMG101.ModApi" Version="0.1.19" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="ADMG101.ModApi" Version="0.1.23" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <!-- The tests are a project of their own. -->
