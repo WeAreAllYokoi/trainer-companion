@@ -7,6 +7,29 @@ The answers come from the game as that server runs it, with every mod's changes,
 about Pokémon. When the game's facts don't hold the answer, the player is told so and the question goes in a report for
 the owner.
 
+## What it shows
+
+This is a working example for romhackers: a mod that does its work on the game server and knows what's in the game.
+Start with `HelpMod.cs`, which is short. From there:
+
+- **Add a tab to the server's chat.** `HelpMod.cs` adds it, and each player sees only their own answers.
+- **Ask the running game about itself.** `NameIndex.cs` and `FactPicker.cs` look up species, moves, items, places and
+  trainers as the game has them, with every mod's changes. That's useful for much more than a language model.
+- **Do slow work without slowing the game.** `HelpDesk.cs` queues questions and answers them away from the game's threads.
+- **Check what a model says.** `AnswerCheck.cs` finds numbers and names that are in neither the facts nor the question, and
+  `Answerer.cs` throws those answers away.
+- **Write a report for the server's owner.** `HelpDesk.cs` writes down the questions Help couldn't answer, and `HelpMod.cs`
+  connects it to the server's reports.
+
+It builds against ADMG-101's mod API alone; the Emerald Expansion SDK supplies the facts while the game runs.
+
+It runs on our numbered builds of Emerald Expansion, build 47 now, and not on a hack you build yourself, which
+[needs its own SDK](https://github.com/WeAreAllYokoi/pokeemerald-expansion#an-sdk-for-your-own-hack).
+ADMG-101 and the packages this mod builds against aren't public yet, so for now you can read the code but not build or
+run it.
+
+[How a question is answered](#how-a-question-is-answered) ends with what Help can't answer yet.
+
 ## What you need
 
 - A game server running Emerald Expansion with the Emerald Expansion SDK 0.2.19 or later.
@@ -79,4 +102,4 @@ dotnet test tests
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
