@@ -43,7 +43,7 @@ public sealed class HelpMod : IMod
             IServerChatTab? tab = null;
             var desk = new HelpDesk(settings, answers, (account, line) => tab?.Send(account, line) ?? false,
                 note => _reports?.Write(note), mod.Log.Warn, TimeProvider.System);
-            tab = tabs.Add("help", HelpTexts.Name, new ServerChatLine(HelpTexts.Name, HelpTexts.Opening), desk.Asked);
+            tab = tabs.Add("help", HelpTexts.Name, new ServerChatLine(HelpTexts.Name, HelpTexts.Opening(SmallTalk.HasGeneralPage(_guides))), desk.Asked);
         }
     }
 }

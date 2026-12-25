@@ -134,8 +134,8 @@ internal sealed class HelpDesk
                 using var stop = new CancellationTokenSource(_settings.AnswerWithin, _time);
                 var answer = await _answerer.AnswerAsync(question.Typed.Text, stop.Token).ConfigureAwait(false);
                 (text, guide, isAnswered) = (answer.Text, answer.Guide, true);
-                // A question that names nothing in the game is dealt with without the model, so it says nothing about it
-                _isFailing &= answer.Outcome != Outcome.Answered;
+                // A question may go unanswered without the model being asked, so only an answer of its own shows that it works
+                _isFailing &= !answer.IsFromModel || answer.Outcome != Outcome.Answered;
                 Report(question.Typed, answer);
             }
             catch (Exception error)

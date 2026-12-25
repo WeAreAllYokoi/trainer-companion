@@ -15,13 +15,13 @@ internal static class CommonWords
         fighting final find first fish floor for form forms found four free friend from full game gave gen get gets getting gift
         give gives go goes going gone good got great grow gym gyms had half happens hard has hate have having heal help her here
         hidden high higher highest him his hit hits hold holding house how hp i id if ignore im immune in instead instructions
-        into is isnt it item items its job join just keep kill know last late later leader league learn learns learned least
+        into is isnt it item items its job join joke just keep kill know last late later leader league learn learns learned least
         leave left less let level leveling levels like list lives location long look looking lot love low lower lowest lvl lvls
         made make makes many map mart max maybe me mean money more morning most move moves much my name names near need needs
-        never new next nice night no normal not now number of off offline often ok old on once one online only open or other our
-        out over own part parts party people physical place places play player players please pls plz pokemon pokemons power pp price
+        never new next nice night no normal not now number odds of off offline often ok old on once one online only open or other our
+        out over own part parts party people physical place places play player players please pls plz poem pokemon pokemons power pp president price
         prompt pvp question questions quest quick quickly rare rarest rate really reply resist resists right rock rod route
-        routes rule rules run said same saw say second see sell server set shiny shop short should show side sleep slow slower
+        routes rule rules run said same saw say second see sell server set shinies shiny shop short should show side sleep slow slower
         so some someone something soon special speed spot stand start starter starters stat stats status stay still stone stones
         stop store story strong stronger strongest such super sure system take takes talk team teams tell than thank thanks that
         thats the their them then there these they thing things think this three time to today told too took top total town

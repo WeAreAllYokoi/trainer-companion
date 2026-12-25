@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ADMG101.ModApi.Knowledge;
 
 namespace EmeraldExpansion.Mods.TrainerCompanion;
 
@@ -12,11 +13,17 @@ internal static partial class AnswerCheck
     // This many of the rules' words in a row are the rules, not an answer
     private const int RuleWords = 7;
 
+    // Trainers' names that begin an ordinary sentence. May isn't one of them, so nothing made up about her gets through
+    private static readonly HashSet<string> s_alsoWords = [.. "autumn chase daisy dusty grace hope joy ray red rich rose violet".Split(' ')];
+
     // "Yes, it is." and no more
     private const int FewWords = 4;
 
-    /// <summary>What is wrong with <paramref name="answer"/>, for the owner, or null when nothing is.</summary>
-    public static string? Problem(string answer, string facts, string question, string rules, NameIndex names)
+    /// <summary>
+    /// What is wrong with <paramref name="answer"/>, for the owner, or null when nothing is. Small talk may
+    /// mention any species and a Poké Ball, and a trainer's name may be an ordinary word there, as in "Hope you have fun".
+    /// </summary>
+    public static string? Problem(string answer, string facts, string question, string rules, NameIndex names, bool isChat = false)
     {
         var known = Numbers(facts).Concat(Numbers(question)).ToHashSet();
         foreach (string number in Numbers(answer))
@@ -28,8 +35,14 @@ internal static partial class AnswerCheck
         }
 
         string words = $" {string.Join(' ', NameIndex.Words(facts))} {string.Join(' ', NameIndex.Words(question))} ";
-        foreach (var (typed, couldBe) in names.NamesIn(answer))
+        foreach (var (typed, couldBe) in names.NamesIn(answer, kind => isChat && kind == KnowledgeKinds.Species))
         {
+            if (isChat && (typed is "poke ball" or "pokeball" or "poke balls" or "pokeballs"
+                || (s_alsoWords.Contains(typed) && couldBe.All(names.IsTrainer))))
+            {
+                continue;
+            }
+
             if (!words.Contains($" {typed} ", StringComparison.Ordinal)
                 && !couldBe.Any(name => words.Contains($" {string.Join(' ', NameIndex.Words(name))} ", StringComparison.Ordinal)))
             {

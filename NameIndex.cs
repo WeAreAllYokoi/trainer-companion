@@ -96,8 +96,9 @@ internal sealed class NameIndex
     /// <summary>
     /// The names <paramref name="answer"/> gives, by its own capitals: "Rest" is the move and "the rest" isn't. Each comes
     /// with the words the answer has for it and everything they could name: Roxanne is Leader Roxanne.
+    /// Those only of kinds that <paramref name="isFree"/> allows are left out.
     /// </summary>
-    public IEnumerable<(string Said, IReadOnlyList<string> Names)> NamesIn(string answer)
+    public IEnumerable<(string Said, IReadOnlyList<string> Names)> NamesIn(string answer, Func<string, bool>? isFree = null)
     {
         var spans = WordSpans(answer);
         bool[] isTaken = new bool[spans.Count];
@@ -110,7 +111,8 @@ internal sealed class NameIndex
                 // The first word of a sentence has a capital whatever it is
                 bool isPlain = count == 1 && CommonWords.Has(word) && StartsSentence(answer, start);
                 if (!isName || isPlain || isTaken.AsSpan(at, count).Contains(true)
-                    || Lookup(string.Concat(spans.Skip(at).Take(count).Select(span => span.Word))) is not { } things)
+                    || Lookup(string.Concat(spans.Skip(at).Take(count).Select(span => span.Word))) is not { } things
+                    || (isFree is not null && things.All(thing => isFree(thing.Kind))))
                 {
                     continue;
                 }
@@ -120,6 +122,10 @@ internal sealed class NameIndex
             }
         }
     }
+
+    /// <summary>Whether <paramref name="name"/> is a trainer's and nothing else's.</summary>
+    public bool IsTrainer(string name) =>
+        Lookup(string.Concat(Words(name))) is { } things && things.All(thing => thing.Kind == KnowledgeKinds.Trainer);
 
     /// <summary>The words of <paramref name="text"/>, in small letters without accents, apostrophes or punctuation.</summary>
     public static string[] Words(string text) => [.. WordSpans(text).Select(span => span.Word)];
@@ -159,9 +165,19 @@ internal sealed class NameIndex
         return words;
     }
 
-    private static char Plain(char c) => char.IsAscii(c) || char.IsSurrogate(c)
-        ? char.ToLowerInvariant(c)
-        : char.ToLowerInvariant(c.ToString().Normalize(NormalizationForm.FormD)[0]);
+    // Written out, because string.Normalize leaves accents on where .NET has no language data, as on a Linux server without ICU
+    private static char Plain(char c) => char.ToLowerInvariant(c) switch
+    {
+        >= 'à' and <= 'å' => 'a',
+        'ç' => 'c',
+        >= 'è' and <= 'ë' => 'e',
+        >= 'ì' and <= 'ï' => 'i',
+        'ñ' => 'n',
+        >= 'ò' and <= 'ö' => 'o',
+        >= 'ù' and <= 'ü' => 'u',
+        'ý' or 'ÿ' => 'y',
+        var letter => letter,
+    };
 
     private static bool StartsSentence(string text, int at)
     {

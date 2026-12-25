@@ -13,13 +13,16 @@ internal enum Outcome
 
 /// <summary>
 /// What to tell the player, the guide page to offer with it, and for a question nobody answered, why, for the server's owner.
+/// One that isn't from the model says nothing about whether the model works.
 /// </summary>
-internal sealed record Answer(Outcome Outcome, string Text, string? Why = null, ServerChatGuideLink? Guide = null);
+internal sealed record Answer(Outcome Outcome, string Text, string? Why = null, ServerChatGuideLink? Guide = null, bool IsFromModel = true);
 
 /// <summary>
-/// Answers a question from the game's own facts, then from the guides the server's mods carry. A question that names nothing
-/// in the game and isn't what a guide is about never reaches the model, and an answer with a number or a name that the facts
-/// or the guide's pages don't have never reaches the player (<see cref="AnswerCheck"/>).
+/// Answers a question from the game's own facts, then from the guides the server's mods carry. What names nothing in the game
+/// and isn't what a guide is about, and what asks for fun, gets a friendly reply from the guides' general page
+/// (<see cref="SmallTalk"/>). An answer with a number or a name that the facts or the guide's pages don't have never reaches
+/// the player (<see cref="AnswerCheck"/>), but small talk may mention any species, and what
+/// <see cref="AnswerCheck"/> lists.
 /// </summary>
 internal sealed class Answerer(
     Func<IGameKnowledge?> knowledge,
@@ -38,7 +41,7 @@ internal sealed class Answerer(
     private readonly GuideIndex _guide = new(guides ?? []);
 
     // Made at the first question: the game reads its facts once and they never change after
-    private (NameIndex Names, FactPicker Facts)? _game;
+    private (NameIndex Names, FactPicker Facts, SmallTalk Talk)? _game;
 
     /// <summary>Whether the game has read its facts.</summary>
     public bool IsReady => knowledge() is { IsReady: true };
@@ -52,24 +55,31 @@ internal sealed class Answerer(
             var known = knowledge() is { IsReady: true } ready
                 ? ready
                 : throw new InvalidOperationException("The game's facts aren't read yet.");
-            _game = (new NameIndex(known), new FactPicker(known));
+            _game = (new NameIndex(known), new FactPicker(known), new SmallTalk(guides ?? []));
         }
 
-        var (names, picker) = _game.Value;
+        var (names, _, talk) = _game.Value;
+        if (SmallTalk.AsksWhatHelpKnows(question))
+        {
+            return new Answer(Outcome.Answered, HelpTexts.WhatItKnows, IsFromModel: false);
+        }
+
         var things = names.Find(question);
         var parts = _guide.Find(question, things, GuideParts);
         var closest = parts.FirstOrDefault(part => part.Covers >= IsAbout);
-        if (things.Count == 0 && closest is null)
-        {
-            return Unknown("names nothing that the game or a guide knows");
-        }
-
         if (isHarmful is not null && await isHarmful(question, null, stop).ConfigureAwait(false))
         {
             return new Answer(Outcome.Refused, HelpTexts.Refused);
         }
 
-        var answer = await BestAsync(question, things, parts, stop).ConfigureAwait(false);
+        bool isVerse = SmallTalk.AsksForVerse(question, things);
+        bool isTalk = isVerse || SmallTalk.AsksForPresent(question, things) || (things.Count == 0 && closest is null);
+        var answer = isTalk ? Unknown("names nothing that the game or a guide knows") : await BestAsync(question, things, parts, stop).ConfigureAwait(false);
+        if (isTalk || (answer.Outcome == Outcome.Unknown && things.Count == 0))
+        {
+            answer = await TalkAsync(question, isVerse, talk, names, stop).ConfigureAwait(false);
+        }
+
         if (answer.Outcome == Outcome.Unknown)
         {
             return answer with { Guide = closest?.Link };
@@ -82,7 +92,7 @@ internal sealed class Answerer(
 
     private async Task<Answer> BestAsync(string question, IReadOnlyList<NamedThing> things, IReadOnlyList<GuidePart> parts, CancellationToken stop)
     {
-        var (names, picker) = _game!.Value;
+        var (names, picker, _) = _game!.Value;
         // A model asked where an item is makes the answer up from what the item does, so there the guide comes first, and the
         // facts aren't asked at all when they have a place for nothing in the question
         var place = picker.PlaceInFacts(things, question);
@@ -126,6 +136,21 @@ internal sealed class Answerer(
         return AnswerCheck.Problem(reply, facts, question, rules, names) is { } problem
             ? Unknown($"{problem}: {reply}")
             : new Answer(Outcome.Answered, reply);
+    }
+
+    // A reply without its mark could be a guess, so it counts as one the facts don't have. Small talk has no facts to lean on: a
+    // name from the general page could be said to have or do anything
+    private async Task<Answer> TalkAsync(string question, bool isVerse, SmallTalk talk, NameIndex names, CancellationToken stop)
+    {
+        ModelMessage[] messages = [new("system", Prompts.Talk), new("user", Prompts.TalkQuestion(talk.Facts, question, isVerse))];
+        string reply = OneLine(await ask(messages, stop).ConfigureAwait(false));
+        var (mark, said) = SmallTalk.Marked(reply);
+        string? problem = mark is not (SmallTalk.FromFacts or SmallTalk.Chat) ? "the general facts don't say"
+            : said.Length == 0 ? "the model said nothing"
+            : AnswerCheck.Problem(said, mark == SmallTalk.Chat ? "" : talk.Facts, question,
+                Prompts.Talk.Replace(Prompts.NothingToGive, "", StringComparison.Ordinal), names,
+                isChat: mark == SmallTalk.Chat);
+        return problem is null ? new Answer(Outcome.Answered, said) : Unknown($"{problem}: {reply}");
     }
 
     // Null when the guides don't say, or the model says what they don't

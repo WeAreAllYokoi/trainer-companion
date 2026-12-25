@@ -27,6 +27,9 @@ internal sealed class SmallGame : IGameKnowledge
         Entry(KnowledgeKinds.Move, "Fire Blast", "Type: Fire", "Power: 110"),
         Entry(KnowledgeKinds.Move, "Electro Ball", "Type: Electric", "Power: 1"),
         Entry(KnowledgeKinds.Item, "Ultra Ball", "Price: 1,800"),
+        Entry(KnowledgeKinds.Species, "Flabébé", "Type: Fairy"),
+        Entry(KnowledgeKinds.Move, "Perish Song", "Type: Normal"),
+        Entry(KnowledgeKinds.Move, "Sing", "Type: Normal"),
         Entry(KnowledgeKinds.Item, "Fire Stone", "Price: 3000"),
         Entry(KnowledgeKinds.Type, "Fire", "Super effective against: Grass"),
         Entry(KnowledgeKinds.Type, "Ground", "No effect on: Flying"),
@@ -42,6 +45,8 @@ internal sealed class SmallGame : IGameKnowledge
         Entry(KnowledgeKinds.Place, "Petalburg City"),
         Entry(KnowledgeKinds.Trainer, "Leader Norman", "Pokémon: Lv 31 Slaking", "Battle: first battle"),
         Entry(KnowledgeKinds.Trainer, "Leader Norman", "Pokémon: Lv 57 Blissey", "Battle: rematch 4"),
+        Entry(KnowledgeKinds.Trainer, "Cooltrainer Hope", "Pokémon: Lv 40 Raichu"),
+        Entry(KnowledgeKinds.Trainer, "Trainer May", "Pokémon: Lv 5 Ralts"),
         Entry(KnowledgeKinds.Trainer, "Bug Catcher Jose", "Pokémon: Lv 8 Wurmple"),
     ];
 

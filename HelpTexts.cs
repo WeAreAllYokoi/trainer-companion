@@ -4,7 +4,11 @@ namespace EmeraldExpansion.Mods.TrainerCompanion;
 internal static class HelpTexts
 {
     public const string Name = "Help";
-    public const string Opening = "Hi! Ask me anything about the game, your Pokémon or this server.";
+    // Only a guide's general page says how rare shinies are
+    public static string Opening(bool hasGeneralPage) =>
+        $"Hi! Ask me about this game: where to find a Pokémon, what a move does{(hasGeneralPage ? ", how rare shinies are," : "")} or anything else. I can't see your team or bag.";
+    public const string WhatItKnows =
+        "I can tell you where a Pokémon is found, when it evolves, what a move or an item does, who a Gym Leader uses and how to get around.";
     public const string Working = "…";
     public const string Unknown = "I don't know that one yet. I've passed your question on to the server's owner.";
     public const string Busy = "Lots of trainers are asking right now. Try again in a minute.";

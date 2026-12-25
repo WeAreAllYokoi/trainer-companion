@@ -17,6 +17,7 @@ public sealed class GuideTests
         Page("Route-102", ("Wild Pokémon: Old Rod", "- Magikarp: 100%")),
         Page("Route-103", ("Wild Pokémon: Old Rod", "- Magikarp: 100%")),
         Page("Dewford-Town", ("Arriving", "A fisherman on the shore gives you the Old Rod if you say Yes.")),
+        Page("Littleroot-Town", ("The Pokédex", "The professor gives you one after Route 103.")),
         Page("Lava-Ridge", ("Shop", "The Herb Shop sells a Fire Stone, among many other things that every traveler needs on the long road ahead.")),
     ]);
 
@@ -24,6 +25,7 @@ public sealed class GuideTests
     [InlineData("where can i switch my bike", "Mauville-City", "Rydel's Cycles")]
     [InlineData("where can i get BIKES?", "Mauville-City", "Rydel's Cycles")]
     [InlineData("tell me about route 101", "Route-101", null)]
+    [InlineData("pokedex", "Littleroot-Town", "The Pokédex")]
     [InlineData("who sells a fier stone", "Lava-Ridge", "Shop")]
     public void The_closest_part_is_the_one_that_shares_the_rarest_words(string question, string page, string? section) =>
         Assert.Equal(new ServerChatGuideLink("emerald-guide", page, section), Find(question)[0].Link);
@@ -67,14 +69,14 @@ public sealed class GuideTests
     }
 
     [Fact]
-    public async Task A_question_that_names_nothing_reaches_the_model_only_when_a_guide_is_about_it()
+    public async Task A_question_that_names_nothing_is_answered_from_the_pages_only_when_a_guide_is_about_it()
     {
         Assert.Equal(Link("Mauville-City", "Rydel's Cycles"), (await Ask("where are bikes", "[1] Rydel gives you one in Mauville City.")).Guide);
         Assert.Single(_asked);
 
         _asked.Clear();
-        Assert.Equal(Outcome.Unknown, (await Ask("what bike rides best uphill during winter storms", "Never said.")).Outcome);
-        Assert.Empty(_asked);
+        Assert.Equal(Outcome.Unknown, (await Ask("what bike rides best uphill during winter storms", "[?] No idea.")).Outcome);
+        Assert.StartsWith("Facts:", Assert.Single(_asked), StringComparison.Ordinal);
     }
 
     [Fact]

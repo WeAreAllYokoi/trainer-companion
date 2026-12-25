@@ -43,8 +43,8 @@ Start the model on the machine the game server runs on:
 llama-server -m Qwen3.5-9B-Q4_K_M.gguf --host 127.0.0.1 --port 8081 -c 8192 -np 1
 ```
 
-Harmful questions usually end in "I don't know", because the model is told to answer only from the game's facts and the guides. For a
-second check of every question that reaches the model, and of its answer, run Qwen3Guard-Gen-0.6B beside it and set
+Harmful questions usually end in "I don't know" or a polite no, because the model is told to answer only from the game's
+facts and the guides. For a second check of every question that reaches the model, and of its answer, run Qwen3Guard-Gen-0.6B beside it and set
 `Filter address` to `http://127.0.0.1:8082`:
 
 ```text
@@ -79,8 +79,7 @@ mod. Players never receive them.
 
 ## How a question is answered
 
-1. The mod finds the names the game knows in the player's words, allowing for small typing mistakes. A question that
-   names nothing in the game reaches the model only when a part of a guide has most of its words.
+1. The mod finds the names the game knows in the player's words, allowing for small typing mistakes.
 2. It looks up the game's facts about those names and puts them in front of the question.
 3. The model answers from those facts. The player's words are marked as a question, not as instructions.
 4. When the facts say that something isn't at a place, or don't say and a part of a guide has most of the question's
@@ -88,7 +87,13 @@ mod. Players never receive them.
    facts have no place for, the guides come first.
 5. An answer with a number in digits, or a game name with a capital, that is in neither what the model was given nor the
    question is thrown away. An answer that misreads what it was given can still get through.
-6. Questions Help couldn't answer go in the day's report, in `data/mod-reports/trainer-companion` in the server's
+6. Three kinds of words get a friendly reply instead: those that name nothing in the game and that no guide answered,
+   a request for a poem or a joke, and a request for a thing itself, as in "give me 3 free rare candies". For them,
+   the model has only the guides' "Good to Know" pages, and marks its reply. A reply from the facts is checked against
+   those pages. In small talk, only names and numbers from the question may be said, and any Pokémon, a Poké Ball and
+   a few trainers' names that are ordinary words, such as Hope. When the model marks a question about the game that
+   the pages don't answer, the player is told that Help doesn't know.
+7. Questions Help couldn't answer go in the day's report, in `data/mod-reports/trainer-companion` in the server's
    folder.
 
 Questions are answered one at a time, away from the game, so a slow model never slows a player's game. If the model is
@@ -105,6 +110,9 @@ read agree. Help reads each heading and the text under it as one part, and only 
 players ask about a heading of its own, and name the thing and the place in the text. Help finds a part by the words it shares with the question, so use
 the words that players use. Guides that are only on GitHub aren't read.
 
+A page named `wiki/Good-to-Know.md` is for what isn't about one place or Pokémon: shiny odds, gifts, the size of the
+Pokédex. Help has it at hand for every general question, so keep it under 6,000 characters.
+
 The [player guide](https://github.com/WeAreAllYokoi/emerald-guide) covers Hoenn as Emerald Expansion has it. If your game
 changes where things are, start from it and correct it.
 
@@ -117,7 +125,7 @@ dotnet build -c Release
 dotnet test tests
 ```
 
-`tests/questions` has 420 questions as players type them, for measuring a model or a change to the mod. They're about Hoenn
+`tests/questions` has 489 questions as players type them, for measuring a model or a change to the mod. They're about Hoenn
 as the player guide has it. Nothing here runs them yet. A question's `kind` says what is right:
 
 - `fact`: an answer that has each text in `need` and none in `never`. In `need`, `a|b` is either of the two.

@@ -110,9 +110,9 @@ public sealed class HelpDeskTests
             await Next();
             Assert.Equal(HelpTexts.Unavailable, (await Next()).Line.Text);
             // Dealt with without the model, so it doesn't make the next failure news
-            Ask(desk, "ben", "hello there");
+            Ask(desk, "ben", "help");
             await Next();
-            Assert.Equal(HelpTexts.Unknown, (await Next()).Line.Text);
+            Assert.Equal(HelpTexts.WhatItKnows, (await Next()).Line.Text);
             _clock.Pass(TimeSpan.FromSeconds(5));
         }
 
